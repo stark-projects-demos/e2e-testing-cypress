@@ -1,7 +1,7 @@
 {
+  "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "target": "es5",
-    "lib": ["es6", "dom"],
+    "lib": ["es2024", "dom"],
     "types": ["node", "cypress", "@stark-ci/cypress"]
   },
   "include": ["**/*.ts"]

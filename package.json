@@ -2,6 +2,9 @@
   "name": "e2e-testing-cypress",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "cypress run"
   },
@@ -9,9 +12,11 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@stark-ci/cypress": "^1.0.0",
+    "@stark-ci/cypress": "^2.0.0",
+    "@tsconfig/node24": "^24.0.4",
+    "@types/node": "^24.13.3",
     "cypress": "^13.13.0",
     "dotenv": "^16.4.5",
-    "typescript": "^5.5.3"
+    "typescript": "^5.9.3"
   }
 }
