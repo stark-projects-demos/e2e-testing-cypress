@@ -9,5 +9,8 @@ module.exports = defineConfig({
   },
   env: {
     starkProjectToken: process.env.STARK_PROJECT_TOKEN,
+    ...(process.env.STARK_REPORT_URL && {
+      STARK_REPORT_URL: process.env.STARK_REPORT_URL,
+    }),
   },
 });
