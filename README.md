@@ -56,11 +56,9 @@ You need Node.js 24 or later.
    npm test
    ```
 
-   Or open them in the Cypress app with `npx cypress open`.
+   This uses Cypress's built-in Electron browser, which Cypress 16 warns is deprecated. If you have Chrome installed, run `npx cypress run --browser chrome` instead.
 
-### Cypress version
-
-This demo uses Cypress 15. `@stark-lab-inc/cypress` 3.2.0 doesn't work with Cypress 16, which removed the `Cypress.env()` API that the package uses. For the same reason, don't set `allowCypressEnv: false` in your Cypress configuration. Cypress 15 prints a warning about this setting when it starts; you can ignore it.
+   To open the tests in the Cypress app, run `npx cypress open`.
 
 ## What the tests show
 
@@ -71,7 +69,7 @@ The tests in [`cypress/e2e/spec.cy.ts`](cypress/e2e/spec.cy.ts) scan the [TeamSy
 - **Focus on certain issues** with `severity` (`high`, `medium`, `low`) and `category` (such as `Accessible Names` or `Color & Contrast`). These filter the result counts, but not the Stark Score.
 - **Send results to Stark** with `sendResults`, `name` and `token`. The page's URL is sent too, so Stark can group results by page. `"errorOnFailure"` fails the test if the upload fails; use `true` to ignore upload failures.
 
-The limits in the tests are set just above the page's current number of issues, so they catch new ones. On your own site, lower them as you fix issues.
+The limits in the tests leave some room above the page's current number of issues, so a test fails only when issues build up. On your own site, set limits close to your current numbers and lower them as you fix issues.
 
 To send results from CI, store the token as a secret and expose it to the test step as the `STARK_PROJECT_TOKEN` environment variable.
 
