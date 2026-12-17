@@ -1,5 +1,5 @@
 const { defineConfig } = require("cypress");
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 module.exports = defineConfig({
   e2e: {

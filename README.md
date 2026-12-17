@@ -1,49 +1,76 @@
 # Cypress E2E Testing Demo
 
-This repository showcases the usage of the Stark CI/CD tools to integrate accessibility testing and reporting into a Cypress E2E testing suite.
+This repository shows how to add Stark accessibility scans to a Cypress test suite, using [`@stark-lab-inc/cypress`](https://www.npmjs.com/package/@stark-lab-inc/cypress).
 
-## Quickstart
+## Add Stark to your own project
 
-To quickly integrate with an existing Cypress workflow, follow these steps:
+1. Install the package from the public npm registry. You don't need an access token or any registry configuration:
 
-1. Create/update `.npmrc` to authenticate with the Stark NPM registry and [install the Stark library in your project](package.json#L12)
-
-   ```
-   @stark-ci:registry=https://npm.getstark.co
-   //npm.getstark.co/:_auth=<<encoded Stark API key>>
+   ```bash
+   npm install --save-dev @stark-lab-inc/cypress
    ```
 
-2. Install the Stark [custom commands](cypress/support/e2e.js#L20)
+2. Import it in your [support file](cypress/support/e2e.js) to add the `cy.starkScan()` command:
 
-3. Call the Stark accessibility scan [from your code](cypress/e2e/spec.cy.ts#L14)
+   ```javascript
+   import "@stark-lab-inc/cypress";
+   ```
 
-## Getting Started
+3. If you use TypeScript, add `@stark-lab-inc/cypress` to `types` in your [`tsconfig.json`](tsconfig.json).
 
-To get started with this demo, follow the steps below:
+4. Call `cy.starkScan()` [from your tests](cypress/e2e/spec.cy.ts), after visiting the page you want to scan:
+
+   ```typescript
+   it("is accessible", () => {
+     cy.visit("https://example.com/");
+     cy.starkScan().then((results) => {
+       expect(results.failed).to.equal(0);
+     });
+   });
+   ```
+
+Moving from `@stark-ci/cypress`? Follow the [migration steps](https://www.npmjs.com/package/@stark-lab-inc/cypress#migrating-from-stark-cicypress).
+
+## Run this demo
+
+You need Node.js 24 or later.
 
 1. Clone the repository:
 
    ```bash
    git clone https://github.com/stark-projects-demos/e2e-testing-cypress.git
+   cd e2e-testing-cypress
    ```
 
-2. Configure your `.npmrc` file with your Stark API key:
-
-   ```bash
-   @stark-ci:registry=https://npm.getstark.co
-   //npm.getstark.co/:_auth=YOUR_API_KEY
-   ```
-
-3. Install the dependencies:
+2. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-4. Ensure you have a Project Token if you plan to send results to Stark. By default the tests look for the token in the STARK_PROJECT_TOKEN environment variable. You may copy `.env.example` to `.env` and update the token.
+3. Optional: to send results to Stark, copy `.env.example` to `.env` and set `STARK_PROJECT_TOKEN` to your project's token, which you can find in your project in the Stark web app. Without a token, the test that sends results is skipped.
 
-5. Run the E2E tests via command line:
+4. Run the tests:
 
    ```bash
-   npm run test
+   npm test
    ```
+
+   This uses Cypress's built-in Electron browser, which Cypress 16 warns is deprecated. If you have Chrome installed, run `npx cypress run --browser chrome` instead.
+
+   To open the tests in the Cypress app, run `npx cypress open`.
+
+## What the tests show
+
+The tests in [`cypress/e2e/spec.cy.ts`](cypress/e2e/spec.cy.ts) scan the [TeamSync demo page](https://www.getstark.co/demos/teamsync/), which has known accessibility issues. They show how to:
+
+- **Scan a whole page** against a WCAG version and conformance level (`wcagVersion`, `conformanceLevel`), then check the number of failures, the Stark Score and the results for one WCAG guideline.
+- **Scan part of a page** with `elementSelector` and `scanDepth`.
+- **Focus on certain issues** with `severity` (`high`, `medium`, `low`) and `category` (such as `Accessible Names` or `Color & Contrast`). These filter the result counts, but not the Stark Score.
+- **Send results to Stark** with `sendResults`, `name` and `token`. The page's URL is sent too, so Stark can group results by page. `"errorOnFailure"` fails the test if the upload fails; use `true` to ignore upload failures.
+
+The limits in the tests leave some room above the page's current number of issues, so a test fails only when issues build up. On your own site, set limits close to your current numbers and lower them as you fix issues.
+
+To send results from CI, store the token as a secret and expose it to the test step as the `STARK_PROJECT_TOKEN` environment variable.
+
+See the [package documentation](https://www.npmjs.com/package/@stark-lab-inc/cypress) for what each option does and exactly what is sent to Stark.

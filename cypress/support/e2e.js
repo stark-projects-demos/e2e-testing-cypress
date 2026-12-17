@@ -17,7 +17,7 @@
 import "./commands";
 
 // Import Stark accessibility scanner command
-import "@stark-ci/cypress";
+import "@stark-lab-inc/cypress";
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
